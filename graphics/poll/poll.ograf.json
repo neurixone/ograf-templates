@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "com.neurixone.poll",
+  "version": "1.0.0",
+  "name": "NeurixOne Poll Results",
+  "description": "Poll question with up to five answers. Bars and percentages animate on every vote update, and the leading answer is highlighted.",
+  "author": { "name": "NeurixOne", "email": "info@neurixone.com", "url": "https://neurixone.com" },
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "thumbnails": [{ "file": "thumbnail.png", "resolution": { "width": 1280, "height": 720 } }],
+  "actionDurations": [
+    { "type": "playAction", "duration": 1900 },
+    { "type": "updateAction", "duration": 1200 },
+    { "type": "stopAction", "duration": 450 }
+  ],
+  "renderRequirements": [{ "resolution": { "width": { "min": 640 }, "height": { "min": 360 } } }],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "question": { "type": "string", "gddType": "single-line", "title": "Question", "default": "Which feature should we build next?" },
+      "options": {
+        "type": "array",
+        "title": "Answers",
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "gddType": "single-line", "title": "Answer" },
+            "votes": { "type": "integer", "title": "Votes", "minimum": 0 }
+          },
+          "required": ["label", "votes"]
+        },
+        "default": [{ "label": "Live polls", "votes": 482 }, { "label": "Instant replays", "votes": 361 }]
+      },
+      "showVotes": { "type": "boolean", "title": "Show total votes", "default": true },
+      "accentColor": { "type": "string", "gddType": "color-rrggbb", "pattern": "^#[0-9a-f]{6}$", "title": "Accent color", "default": "#0088fc" }
+    },
+    "required": ["question", "options"]
+  }
+}

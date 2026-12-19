@@ -1,0 +1,22 @@
+{
+  "name": "@neurixone/ograf-templates",
+  "version": "1.0.0",
+  "description": "Free EBU OGraf graphics templates from NeurixOne: lower third, news ticker, score bug, poll results and studio clock.",
+  "license": "MIT",
+  "author": "NeurixOne <info@neurixone.com> (https://neurixone.com)",
+  "homepage": "https://github.com/neurixone/ograf-templates",
+  "repository": { "type": "git", "url": "https://github.com/neurixone/ograf-templates.git" },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "sync": "node tools/sync.mjs",
+    "validate": "node tools/sync.mjs --check && node tools/validate.mjs",
+    "test": "node tools/test.mjs",
+    "thumbnails": "node tools/test.mjs --thumbnails",
+    "preview": "node tools/serve.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "playwright": "^1.49.0"
+  }
+}

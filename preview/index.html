@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeurixOne OGraf Templates: preview</title>
+<style>
+  :root { color-scheme: dark; --bg: #0f1114; --panel: #171a1f; --line: #262b33; --text: #e8ebf0; --muted: #8a93a1; --blue: #0088fc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; display: grid; grid-template-columns: 1fr 360px; height: 100vh; }
+  main { padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  h1 span { color: var(--muted); font-weight: 400; }
+  .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #20262e; overflow: hidden; border: 1px solid var(--line); }
+  .screen.photo { background: url("backdrop.svg") center / cover; }
+  .screen.checker { background: repeating-conic-gradient(#2a2f37 0 25%, #22262d 0 50%) 0 0 / 32px 32px; }
+  aside { background: var(--panel); border-left: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow: auto; }
+  label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  select, textarea { width: 100%; background: #0f1114; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font: inherit; }
+  textarea { min-height: 260px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; resize: vertical; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { flex: 1; min-width: 90px; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--line); background: #222831; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { background: #2a313c; }
+  button.primary { background: var(--blue); border-color: var(--blue); }
+  button.stop { background: #3a1f24; border-color: #5c2a33; color: #ffb4bd; }
+  #log { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--muted); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+  a { color: #6cc0ff; }
+  footer { color: var(--muted); font-size: 12px; margin-top: auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>NeurixOne OGraf Templates <span>preview</span></h1>
+  <div class="screen photo" id="screen"></div>
+  <div class="row" style="max-width:520px">
+    <button data-bg="photo">Studio backdrop</button>
+    <button data-bg="checker">Transparent</button>
+  </div>
+</main>
+<aside>
+  <div>
+    <label for="graphic">Graphic</label>
+    <select id="graphic"></select>
+  </div>
+  <div class="row">
+    <button class="primary" id="play">Play</button>
+    <button id="update">Update</button>
+    <button class="stop" id="stop">Stop</button>
+  </div>
+  <div class="row" id="custom"></div>
+  <div>
+    <label for="data">Data</label>
+    <textarea id="data" spellcheck="false"></textarea>
+  </div>
+  <div><label>Log</label><div id="log"></div></div>
+  <footer>Made by <a href="https://neurixone.com">NeurixOne</a>. Built on <a href="https://ograf.ebu.io">EBU OGraf</a>.</footer>
+</aside>
+<script type="module">
+  const GRAPHICS = ["lower-third", "ticker", "scorebug", "poll", "studio-clock"];
+  const $ = (id) => document.getElementById(id);
+  let current, manifest;
+
+  const log = (msg) => { $("log").textContent = `${new Date().toLocaleTimeString()}  ${msg}\n` + $("log").textContent; };
+
+  function defaultsFromSchema(schema) {
+    const out = {};
+    for (const [key, prop] of Object.entries(schema?.properties || {})) if ("default" in prop) out[key] = prop.default;
+    return out;
+  }
+
+  async function select(name) {
+    if (current) { await current.dispose(); current.remove(); }
+    const base = new URL(`../graphics/${name}/`, location.href);
+    manifest = await (await fetch(new URL(`${name}.ograf.json`, base))).json();
+    const mod = await import(new URL(manifest.main, base).href);
+    const tag = `nx-${name}-${Math.random().toString(36).slice(2, 7)}`;
+    customElements.define(tag, class extends mod.default {});
+    current = document.createElement(tag);
+    $("screen").append(current);
+    const instance = new (customElements.get(tag))();
+    const initial = { ...defaultsFromSchema(manifest.schema), ...instance.defaults?.() };
+    $("data").value = JSON.stringify(initial, null, 2);
+    const result = await current.load({ data: initial, renderType: "realtime", renderCharacteristics: {} });
+    log(`load ${name} -> ${JSON.stringify(result)}`);
+    $("custom").innerHTML = "";
+    for (const action of manifest.customActions || []) {
+      const b = document.createElement("button");
+      b.textContent = action.name;
+      b.onclick = async () => {
+        let payload = {};
+        if (action.schema) {
+          const value = prompt(`${action.name}: ${Object.keys(action.schema.properties).join(", ")}`, JSON.stringify(defaultsFromSchema(action.schema)));
+          if (value === null) return;
+          payload = JSON.parse(value);
+        }
+        log(`${action.id} -> ${JSON.stringify(await current.customAction({ id: action.id, payload }))}`);
+      };
+      $("custom").append(b);
+    }
+  }
+
+  for (const g of GRAPHICS) $("graphic").append(new Option(g, g));
+  $("graphic").onchange = (e) => select(e.target.value);
+  $("play").onclick = async () => log(`playAction -> ${JSON.stringify(await current.playAction({}))}`);
+  $("stop").onclick = async () => log(`stopAction -> ${JSON.stringify(await current.stopAction({}))}`);
+  $("update").onclick = async () => {
+    try { log(`updateAction -> ${JSON.stringify(await current.updateAction({ data: JSON.parse($("data").value) }))}`); }
+    catch (err) { log(`Invalid JSON: ${err.message}`); }
+  };
+  document.querySelectorAll("[data-bg]").forEach((b) => b.onclick = () => { $("screen").className = `screen ${b.dataset.bg}`; });
+
+  const fromHash = location.hash.slice(1);
+  const start = GRAPHICS.includes(fromHash) ? fromHash : GRAPHICS[0];
+  $("graphic").value = start;
+  select(start);
+  window.nx = { get current() { return current; }, select };
+</script>
+</body>
+</html>

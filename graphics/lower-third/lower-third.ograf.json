@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "com.neurixone.lower-third",
+  "version": "1.0.0",
+  "name": "NeurixOne Lower Third",
+  "description": "Name and title lower third with an optional tag such as LIVE. Long names shrink to fit.",
+  "author": { "name": "NeurixOne", "email": "info@neurixone.com", "url": "https://neurixone.com" },
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "thumbnails": [{ "file": "thumbnail.png", "resolution": { "width": 1280, "height": 720 } }],
+  "actionDurations": [
+    { "type": "playAction", "duration": 830 },
+    { "type": "updateAction", "duration": 540 },
+    { "type": "stopAction", "duration": 540 }
+  ],
+  "renderRequirements": [{ "resolution": { "width": { "min": 640 }, "height": { "min": 360 } } }],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": { "type": "string", "gddType": "single-line", "title": "Name", "default": "Emily Carter" },
+      "title": { "type": "string", "gddType": "single-line", "title": "Title", "default": "Senior Political Correspondent" },
+      "tag": { "type": "string", "gddType": "single-line", "title": "Tag", "description": "Short label above the name. Leave empty to hide.", "default": "LIVE" },
+      "accentColor": { "type": "string", "gddType": "color-rrggbb", "pattern": "^#[0-9a-f]{6}$", "title": "Accent color", "default": "#0088fc" }
+    },
+    "required": ["name"]
+  }
+}

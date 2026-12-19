@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "com.neurixone.scorebug",
+  "version": "1.0.0",
+  "name": "NeurixOne Score Bug",
+  "description": "Two-team score bug with period and a game clock that counts down or up. Score changes flash on update.",
+  "author": { "name": "NeurixOne", "email": "info@neurixone.com", "url": "https://neurixone.com" },
+  "main": "graphic.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "thumbnails": [{ "file": "thumbnail.png", "resolution": { "width": 1280, "height": 720 } }],
+  "actionDurations": [
+    { "type": "playAction", "duration": 600 },
+    { "type": "updateAction", "duration": 700 },
+    { "type": "stopAction", "duration": 420 },
+    { "type": "customAction", "customActionId": "startClock", "duration": 0 },
+    { "type": "customAction", "customActionId": "stopClock", "duration": 0 },
+    { "type": "customAction", "customActionId": "setClock", "duration": 0 }
+  ],
+  "customActions": [
+    { "id": "startClock", "name": "Start clock", "description": "Start the game clock.", "schema": null },
+    { "id": "stopClock", "name": "Stop clock", "description": "Stop the game clock.", "schema": null },
+    {
+      "id": "setClock",
+      "name": "Set clock",
+      "description": "Set the game clock to a time in minutes and seconds.",
+      "schema": {
+        "type": "object",
+        "properties": { "time": { "type": "string", "gddType": "single-line", "title": "Time (m:ss)", "pattern": "^\\d{1,3}:[0-5]\\d$", "default": "12:00" } },
+        "required": ["time"]
+      }
+    }
+  ],
+  "renderRequirements": [{ "resolution": { "width": { "min": 640 }, "height": { "min": 360 } } }],
+  "schema": {
+    "type": "object",
+    "properties": {
+      "homeName": { "type": "string", "gddType": "single-line", "title": "Home team", "default": "LIONS" },
+      "homeScore": { "type": "integer", "title": "Home score", "minimum": 0, "default": 0 },
+      "homeColor": { "type": "string", "gddType": "color-rrggbb", "pattern": "^#[0-9a-f]{6}$", "title": "Home color", "default": "#c8102e" },
+      "awayName": { "type": "string", "gddType": "single-line", "title": "Away team", "default": "HAWKS" },
+      "awayScore": { "type": "integer", "title": "Away score", "minimum": 0, "default": 0 },
+      "awayColor": { "type": "string", "gddType": "color-rrggbb", "pattern": "^#[0-9a-f]{6}$", "title": "Away color", "default": "#0b6e4f" },
+      "period": { "type": "string", "gddType": "single-line", "title": "Period", "default": "1ST" },
+      "clock": { "type": "string", "gddType": "single-line", "title": "Game clock (m:ss)", "pattern": "^\\d{1,3}:[0-5]\\d$", "default": "12:00" },
+      "clockDirection": {
+        "type": "string", "gddType": "select", "title": "Clock direction",
+        "enum": ["down", "up"], "gddOptions": { "labels": { "down": "Count down", "up": "Count up" } }, "default": "down"
+      }
+    }
+  }
+}

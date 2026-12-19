@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeurixOne OGraf Templates: showcase</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1114; }
+  .screen { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; background: url("backdrop.svg") center / cover; overflow: hidden; }
+  .screen > * { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script type="module">
+  const ORDER = ["scorebug", "studio-clock", "lower-third", "poll", "ticker"];
+  const graphics = [];
+  for (const name of ORDER) {
+    const base = new URL(`../graphics/${name}/`, location.href);
+    const manifest = await (await fetch(new URL(`${name}.ograf.json`, base))).json();
+    const mod = await import(new URL(manifest.main, base).href);
+    const tag = `nx-${name}`;
+    customElements.define(tag, class extends mod.default {});
+    const el = document.createElement(tag);
+    document.getElementById("screen").append(el);
+    await el.load({ data: {}, renderType: "realtime", renderCharacteristics: {} });
+    graphics.push(el);
+  }
+  for (const [i, el] of graphics.entries()) setTimeout(() => el.playAction({}), i * 350);
+  window.showcaseReady = new Promise((r) => setTimeout(r, graphics.length * 350 + 2200));
+</script>
+</body>
+</html>
