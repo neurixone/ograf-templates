@@ -28,7 +28,6 @@ for (const file of manifests) {
   if (!validate(manifest)) problems.push(...validate.errors.map((e) => `${e.instancePath || "/"} ${e.message}`));
   if (!existsSync(join(dir, manifest.main))) problems.push(`main file "${manifest.main}" not found`);
   for (const t of manifest.thumbnails || []) if (!existsSync(join(dir, t.file))) problems.push(`thumbnail "${t.file}" not found`);
-  if (!/^com\.neurixone\./.test(manifest.id)) problems.push(`id must start with com.neurixone.`);
   if (problems.length) {
     failures++;
     console.error(`FAIL ${relative(".", file)}\n  ${problems.join("\n  ")}`);

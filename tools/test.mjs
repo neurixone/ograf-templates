@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { server } from "./serve.mjs";
 
 const thumbnails = process.argv.includes("--thumbnails");
-const graphics = readdirSync("graphics");
+const graphics = readdirSync("graphics").filter((n) => !n.includes("."));
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}`;
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -20,7 +20,8 @@ await page.waitForFunction(() => window.nx && window.nx.current);
 
 let failed = 0;
 for (const name of graphics) {
-  const manifest = JSON.parse(readFileSync(`graphics/${name}/${name}.ograf.json`, "utf8"));
+  const file = readdirSync(`graphics/${name}`).find((f) => f.endsWith(".ograf.json"));
+  const manifest = JSON.parse(readFileSync(`graphics/${name}/${file}`, "utf8"));
   const check = (label, r, expectStep) => {
     const ok = r && r.statusCode >= 200 && r.statusCode < 300 && (expectStep === undefined || r.currentStep === expectStep);
     if (!ok) { failed++; console.error(`FAIL ${name} ${label}: ${JSON.stringify(r)}`); }

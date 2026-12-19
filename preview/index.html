@@ -56,7 +56,8 @@
   <footer>Made by <a href="https://neurixone.com">NeurixOne</a>. Built on <a href="https://ograf.ebu.io">EBU OGraf</a>.</footer>
 </aside>
 <script type="module">
-  const GRAPHICS = ["lower-third", "ticker", "scorebug", "poll", "studio-clock"];
+  const INDEX = await (await fetch("../graphics/index.json")).json();
+  const GRAPHICS = INDEX.map((g) => g.name);
   const $ = (id) => document.getElementById(id);
   let current, manifest;
 
@@ -71,7 +72,7 @@
   async function select(name) {
     if (current) { await current.dispose(); current.remove(); }
     const base = new URL(`../graphics/${name}/`, location.href);
-    manifest = await (await fetch(new URL(`${name}.ograf.json`, base))).json();
+    manifest = await (await fetch(new URL(INDEX.find((g) => g.name === name).manifest, base))).json();
     const mod = await import(new URL(manifest.main, base).href);
     const tag = `nx-${name}-${Math.random().toString(36).slice(2, 7)}`;
     customElements.define(tag, class extends mod.default {});

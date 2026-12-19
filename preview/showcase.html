@@ -17,7 +17,7 @@
   const graphics = [];
   for (const name of ORDER) {
     const base = new URL(`../graphics/${name}/`, location.href);
-    const manifest = await (await fetch(new URL(`${name}.ograf.json`, base))).json();
+    const manifest = await (await fetch(new URL(`${name}.ograf.json`, base))).json(); // showcase uses the bundled templates
     const mod = await import(new URL(manifest.main, base).href);
     const tag = `nx-${name}`;
     customElements.define(tag, class extends mod.default {});

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "lower-third",
+    "manifest": "lower-third.ograf.json"
+  },
+  {
+    "name": "poll",
+    "manifest": "poll.ograf.json"
+  },
+  {
+    "name": "scorebug",
+    "manifest": "scorebug.ograf.json"
+  },
+  {
+    "name": "studio-clock",
+    "manifest": "studio-clock.ograf.json"
+  },
+  {
+    "name": "ticker",
+    "manifest": "ticker.ograf.json"
+  }
+]

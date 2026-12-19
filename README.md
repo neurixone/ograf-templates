@@ -92,7 +92,7 @@ Each manifest's `schema` describes every field, so OGraf-aware control software 
 | `npm run validate` | Checks every manifest against the official EBU OGraf v1 schemas |
 | `npm test` | Runs every template through load, play, update, custom actions, interrupt, stop and dispose in Chromium |
 | `npm run thumbnails` | Runs the tests and renders each template's `thumbnail.png` |
-| `npm run sync` | Copies the shared base element (`tools/src/nx-graphic.mjs`) into each template |
+| `npm run sync` | Copies the shared base element (`tools/src/nx-graphic.mjs`) into each template and refreshes `graphics/index.json` |
 
 The shared base element lives in [`tools/src/nx-graphic.mjs`](tools/src/nx-graphic.mjs). Each template keeps its own copy in `lib/` so that every folder works on its own.
 

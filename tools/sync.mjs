@@ -6,7 +6,18 @@ import { join } from "node:path";
 const check = process.argv.includes("--check");
 const source = readFileSync("tools/src/nx-graphic.mjs", "utf8");
 let stale = 0;
-for (const name of readdirSync("graphics")) {
+const names = readdirSync("graphics").filter((n) => !n.includes("."));
+const index = JSON.stringify(
+  names.map((name) => ({ name, manifest: readdirSync(join("graphics", name)).find((f) => f.endsWith(".ograf.json")) })),
+  null,
+  2
+) + "\n";
+const indexPath = join("graphics", "index.json");
+if ((existsSync(indexPath) ? readFileSync(indexPath, "utf8") : "") !== index) {
+  if (check) { console.error("Out of date: graphics/index.json. Run npm run sync."); stale++; }
+  else { writeFileSync(indexPath, index); console.log("Updated graphics/index.json"); }
+}
+for (const name of names) {
   const target = join("graphics", name, "lib", "nx-graphic.mjs");
   const current = existsSync(target) ? readFileSync(target, "utf8") : "";
   if (current === source) continue;
