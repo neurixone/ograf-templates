@@ -92,7 +92,9 @@ class ScoreBug extends NxGraphic {
       value.textContent = next;
     }
 
-    if (data.clock !== undefined && !this.clockTimer) {
+    const hasClock = data.clock !== "" && data.clock !== null;
+    this.clockText.style.display = hasClock ? "" : "none";
+    if (hasClock && data.clock !== undefined && !this.clockTimer) {
       this.clockSeconds = parseClock(data.clock);
       this.clockText.textContent = formatClock(this.clockSeconds);
     }
